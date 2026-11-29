@@ -195,6 +195,12 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          <a
+            href="/history"
+            className="block text-center text-xs text-muted-foreground hover:text-foreground"
+          >
+            Spielverlauf ansehen
+          </a>
         </div>
       )}
     </main>
