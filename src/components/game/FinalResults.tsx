@@ -2,15 +2,18 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import { motion } from "framer-motion";
-import { Home, Sparkles } from "lucide-react";
+import { Home, RefreshCw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlayerAvatar } from "@/components/game/PlayerAvatar";
 import { ScoreProgressionChart } from "@/components/game/ScoreProgressionChart";
 import { ShareResultsButton } from "@/components/game/ShareResultsButton";
 import { ExportPages } from "@/components/game/ExportPages";
 import { useGame } from "@/hooks/useGame";
+import { createRematchGame } from "@/lib/rematch";
 import { cn } from "@/lib/utils";
 import type { Player } from "@/types/database";
 
@@ -65,10 +68,27 @@ export function FinalResults() {
     ruleViolations,
     minigameResults,
     pointAdjustments,
+    isHost,
+    myPlayer,
   } = useGame();
+  const router = useRouter();
   const presentation = game?.show_final_presentation ?? true;
   const pagesRef = useRef<HTMLDivElement>(null);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+  const [startingRematch, setStartingRematch] = useState(false);
+
+  async function startRematch() {
+    if (!game || !myPlayer) return;
+    setStartingRematch(true);
+    try {
+      const newCode = await createRematchGame(game, myPlayer);
+      router.push(`/game/${newCode}`);
+    } catch (err) {
+      console.error(err);
+      toast.error("Revanche konnte nicht gestartet werden.");
+      setStartingRematch(false);
+    }
+  }
   const allRevealed =
     !presentation || revealedIds.size >= leaderboard.length;
   const showResults = allRevealed;
@@ -515,6 +535,19 @@ export function FinalResults() {
           ""
         )}.pdf`}
       />
+
+      {isHost && (
+        <Button
+          size="lg"
+          variant="secondary"
+          className="w-full text-base gap-2"
+          onClick={startRematch}
+          disabled={startingRematch}
+        >
+          <RefreshCw className="h-4 w-4" />
+          {startingRematch ? "Starte Revanche…" : "Revanche starten"}
+        </Button>
+      )}
 
       <Button asChild size="lg" className="w-full text-base gap-2">
         <Link href="/">
