@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Minus, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,16 +24,6 @@ export function RuleViolationBox({ round }: { round: Round }) {
   const [saving, setSaving] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [removedIds, setRemovedIds] = useState<Set<string>>(new Set());
-
-  // Pending selections are local UI state and don't get cleared just
-  // because the `round` prop changes underneath this mounted component —
-  // without this, an unsaved selection from the previous round kept
-  // showing as "queued" (orange) once the next round started.
-  useEffect(() => {
-    setPending([]);
-    setRemovedIds(new Set());
-    setRemovingId(null);
-  }, [round.id]);
 
   if (rules.length === 0) return null;
 

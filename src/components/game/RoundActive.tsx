@@ -159,8 +159,12 @@ export function RoundActive() {
       {currentRound.minigame_name && (
         <MinigameResultForm round={currentRound} />
       )}
-      {isHost && <RuleViolationBox round={currentRound} />}
-      {isHost && <PenaltyAdjustmentBox round={currentRound} />}
+      {isHost && (
+        <RuleViolationBox key={currentRound.id} round={currentRound} />
+      )}
+      {isHost && (
+        <PenaltyAdjustmentBox key={currentRound.id} round={currentRound} />
+      )}
       {isHost && <ExtraPointsBox round={currentRound} />}
       {!isHost && <PastRoundsList />}
 

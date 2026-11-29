@@ -14,9 +14,14 @@ function Drawer({
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
   const [open, setOpen] = React.useState(openProp ?? defaultOpen ?? false)
 
-  React.useEffect(() => {
+  // Syncs an external `open` prop into internal state during render rather
+  // than in an effect, per https://react.dev/learn/you-might-not-need-an-effect
+  // — avoids an extra post-paint render on every controlled-prop change.
+  const [prevOpenProp, setPrevOpenProp] = React.useState(openProp)
+  if (openProp !== prevOpenProp) {
+    setPrevOpenProp(openProp)
     if (openProp !== undefined) setOpen(openProp)
-  }, [openProp])
+  }
 
   const handleOpenChange = React.useCallback(
     (next: boolean) => {

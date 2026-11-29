@@ -116,7 +116,6 @@ export function RoundSetup() {
     // currentRoundId (not the currentRound object) is intentional — the
     // object reference changes on every realtime echo of this very write,
     // which would otherwise retrigger this effect forever.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     currentRoundId,
     barName,

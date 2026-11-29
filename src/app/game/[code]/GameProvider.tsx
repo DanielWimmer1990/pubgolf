@@ -8,9 +8,11 @@ import {
   useReducer,
 } from "react";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { getStoredIdentity } from "@/lib/deviceIdentity";
 import { trackRecentGame } from "@/lib/recentGames";
+import { computeLeaderboard, type LeaderboardEntry } from "@/lib/scoring";
 import type {
   Game,
   Player,
@@ -137,10 +139,7 @@ const initialState: State = {
   pointAdjustments: [],
 };
 
-export type LeaderboardEntry = {
-  player: Player;
-  total: number;
-};
+export type { LeaderboardEntry };
 
 type GameContextValue = State & {
   code: string;
@@ -344,32 +343,15 @@ export function GameProvider({
     const activePlayer =
       players.find((p) => p.id === currentRound?.active_player_id) ?? null;
 
-    const totals = new Map<string, number>();
-    for (const p of players) totals.set(p.id, 0);
-    for (const rd of state.roundDrinks) {
-      if (rd.points == null) continue;
-      totals.set(rd.player_id, (totals.get(rd.player_id) ?? 0) + rd.points);
-    }
-    for (const rv of state.ruleViolations) {
-      totals.set(
-        rv.violator_player_id,
-        (totals.get(rv.violator_player_id) ?? 0) + rv.points_applied
-      );
-    }
-    for (const mr of state.minigameResults) {
-      totals.set(
-        mr.player_id,
-        (totals.get(mr.player_id) ?? 0) + mr.points_applied
-      );
-    }
-    for (const pa of state.pointAdjustments) {
-      totals.set(pa.player_id, (totals.get(pa.player_id) ?? 0) + pa.points);
-    }
     // Golf-style scoring: lowest total wins (Gutpunkte/minus is the good
     // direction, Strafpunkte/plus is the bad direction — see pointsLabel.ts).
-    const leaderboard: LeaderboardEntry[] = players
-      .map((player) => ({ player, total: totals.get(player.id) ?? 0 }))
-      .sort((a, b) => a.total - b.total);
+    const leaderboard = computeLeaderboard(
+      players,
+      state.roundDrinks,
+      state.ruleViolations,
+      state.minigameResults,
+      state.pointAdjustments
+    );
 
     const { playerId } = getStoredIdentity(code);
     const myPlayer = players.find((p) => p.id === playerId) ?? null;
@@ -401,7 +383,10 @@ export function GameProvider({
       .update({ is_host: true })
       .eq("id", value.myPlayer.id)
       .then(({ error }) => {
-        if (error) console.error(error);
+        if (error) {
+          console.error(error);
+          toast.error("Co-Host-Rechte konnten nicht übernommen werden.");
+        }
       });
   }, [value.game, value.myPlayer]);
 

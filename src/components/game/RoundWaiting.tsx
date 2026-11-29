@@ -4,7 +4,6 @@ import { MapPin, Dices, ScrollText, Gamepad2 } from "lucide-react";
 import { PlayerAvatar } from "@/components/game/PlayerAvatar";
 import { Leaderboard } from "@/components/game/Leaderboard";
 import { GuestQuickActions } from "@/components/game/GuestQuickActions";
-import { PastRoundsList } from "@/components/game/PastRoundsList";
 import { useGame } from "@/hooks/useGame";
 import { pointsKindLabel } from "@/lib/pointsLabel";
 
