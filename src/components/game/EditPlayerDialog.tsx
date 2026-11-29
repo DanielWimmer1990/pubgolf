@@ -26,7 +26,7 @@ function EditPlayerForm({
   player: Player;
   onClose: () => void;
 }) {
-  const { players } = useGame();
+  const { players, myPlayer } = useGame();
   const [identity, setIdentity] = useState<PlayerIdentity>({
     name: player.name,
     color: player.color,
@@ -34,6 +34,7 @@ function EditPlayerForm({
   });
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [demoting, setDemoting] = useState(false);
 
   async function save() {
     if (!identity.name.trim()) {
@@ -63,6 +64,28 @@ function EditPlayerForm({
     onClose();
   }
 
+  async function demoteCoHost() {
+    if (
+      !window.confirm(
+        `${player.name} die Co-Host-Rechte entziehen? Danach kann ${player.name} das Spiel nicht mehr steuern.`
+      )
+    ) {
+      return;
+    }
+    setDemoting(true);
+    const { error } = await supabase
+      .from("players")
+      .update({ is_host: false })
+      .eq("id", player.id);
+    setDemoting(false);
+    if (error) {
+      console.error(error);
+      toast.error("Co-Host-Rechte konnten nicht entzogen werden.");
+      return;
+    }
+    onClose();
+  }
+
   async function remove() {
     if (!window.confirm(`${player.name} wirklich aus dem Spiel entfernen?`)) {
       return;
@@ -86,9 +109,24 @@ function EditPlayerForm({
       <PlayerIdentityForm value={identity} onChange={setIdentity} />
 
       <DialogFooter className="flex-col gap-2 sm:flex-col">
-        <Button className="w-full" onClick={save} disabled={saving || removing}>
+        <Button
+          className="w-full"
+          onClick={save}
+          disabled={saving || removing || demoting}
+        >
           {saving ? "Speichere…" : "Speichern"}
         </Button>
+        {player.is_host && player.id !== myPlayer?.id && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full"
+            onClick={demoteCoHost}
+            disabled={saving || removing || demoting}
+          >
+            {demoting ? "Entziehe…" : "Co-Host-Rechte entziehen"}
+          </Button>
+        )}
         {!player.is_host && (
           <Button
             type="button"
